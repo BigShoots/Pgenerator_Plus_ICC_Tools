@@ -15,7 +15,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    # macos-14 runners were retired; macos-15 is Apple Silicon too and the
+    # deployment target below keeps the build compatible with macOS 14.
+    runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: "14.0"
       ARGYLL_COMMIT: "38275c362db62cdd5d3d113bc5017ed93a0bc77a"
