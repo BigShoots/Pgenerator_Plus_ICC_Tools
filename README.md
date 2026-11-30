@@ -24,9 +24,13 @@ warning.
 
 ## Current release
 
-Version 1.4.28 is paired with the current PGenerator+ build. The desktop tools
+Version 1.4.29 is paired with the current PGenerator+ build. The desktop tools
 in this release:
 
+- add a **3D LUT** correction mode: Patch Companion applies a `.cube` or
+  madVR `.3dlut` chosen from the PGenerator+ LUT library to every patch, the
+  way a video renderer such as madVR does, so a series measured with and
+  without it gives a before/after check of the LUT;
 - restore persisted Windows correction isolation once at every Companion
   startup, including when the new session starts directly in system handling;
 - recover and verify Windows Advanced Color when an upgrade interrupts the
