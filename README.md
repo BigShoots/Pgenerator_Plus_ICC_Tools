@@ -24,9 +24,10 @@ warning.
 
 ## Current release
 
-Version 1.4.29 is paired with the current PGenerator+ build. The desktop tools
+Version 1.4.30 is paired with the current PGenerator+ build. The desktop tools
 in this release:
 
+- fix a Windows 10 startup problem that left the alignment cross on screen when a measurement patch was requested;
 - add a **3D LUT** correction mode: Patch Companion applies a `.cube` or
   madVR `.3dlut` chosen from the PGenerator+ LUT library to every patch, the
   way a video renderer such as madVR does, so a series measured with and
