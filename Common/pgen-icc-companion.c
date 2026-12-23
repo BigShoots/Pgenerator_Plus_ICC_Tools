@@ -972,14 +972,14 @@ static bool windows_active_profile(SDL_Window *window, char *output, size_t outp
     } while (result == ERROR_INSUFFICIENT_BUFFER);
     if (result != ERROR_SUCCESS) goto done;
     mscms = LoadLibraryW(L"mscms.dll");
-    if (!mscms) goto done;
-    {
+    if (mscms) {
         FARPROC proc = GetProcAddress(mscms, "ColorProfileGetDisplayDefault");
         memcpy(&get_default, &proc, sizeof(get_default));
         proc = GetProcAddress(mscms, "ColorProfileGetDisplayUserScope");
         memcpy(&get_scope, &proc, sizeof(get_scope));
     }
-    if (!get_default) goto done;
+    /* Windows 10 22H2 lacks the display profile API. Still resolve the monitor
+     * for startup recovery and let SDR use GetICMProfileW below. */
     for (UINT32 index = 0; index < path_count && !found; index++) {
         DISPLAYCONFIG_SOURCE_DEVICE_NAME source;
         DISPLAYCONFIG_TARGET_DEVICE_NAME target;
@@ -1007,25 +1007,27 @@ static bool windows_active_profile(SDL_Window *window, char *output, size_t outp
             wcsncpy(monitor_path, target.monitorDevicePath, monitor_path_count - 1);
             monitor_path[monitor_path_count - 1] = L'\0';
         }
-        if (get_scope && FAILED(get_scope(paths[index].sourceInfo.adapterId,
-                                          paths[index].sourceInfo.id, &scope)))
-            scope = WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER;
-        hr = get_default(scope, paths[index].sourceInfo.adapterId,
-                         paths[index].sourceInfo.id, CPT_ICC, subtype, &profile);
-        if (FAILED(hr)) {
-            alternate = scope == WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER
-                      ? WCS_PROFILE_MANAGEMENT_SCOPE_SYSTEM_WIDE
-                      : WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER;
-            hr = get_default(alternate, paths[index].sourceInfo.adapterId,
+        if (get_default) {
+            if (get_scope && FAILED(get_scope(paths[index].sourceInfo.adapterId,
+                                              paths[index].sourceInfo.id, &scope)))
+                scope = WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER;
+            hr = get_default(scope, paths[index].sourceInfo.adapterId,
                              paths[index].sourceInfo.id, CPT_ICC, subtype, &profile);
-        }
-        if (SUCCEEDED(hr) && profile) {
-            const wchar_t *name = windows_profile_basename(profile);
-            int converted = WideCharToMultiByte(CP_UTF8, 0, name, -1, output,
-                                                (int)output_size, NULL, NULL);
-            if (converted > 1) {
-                found = windows_installed_profile_path(profile, profile_path,
-                                                       profile_path_count);
+            if (FAILED(hr)) {
+                alternate = scope == WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER
+                          ? WCS_PROFILE_MANAGEMENT_SCOPE_SYSTEM_WIDE
+                          : WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER;
+                hr = get_default(alternate, paths[index].sourceInfo.adapterId,
+                                 paths[index].sourceInfo.id, CPT_ICC, subtype, &profile);
+            }
+            if (SUCCEEDED(hr) && profile) {
+                const wchar_t *name = windows_profile_basename(profile);
+                int converted = WideCharToMultiByte(CP_UTF8, 0, name, -1, output,
+                                                    (int)output_size, NULL, NULL);
+                if (converted > 1) {
+                    found = windows_installed_profile_path(profile, profile_path,
+                                                           profile_path_count);
+                }
             }
         }
         if (!found && !hdr_mode) {
