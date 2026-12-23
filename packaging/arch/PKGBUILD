@@ -1,5 +1,5 @@
 pkgname=pgen-icc-tools-bin
-pkgver=1.4.29
+pkgver=1.4.30
 pkgrel=1
 pkgdesc='PGenerator+ Patch Companion and display profile loader'
 arch=('x86_64')
@@ -11,7 +11,7 @@ optdepends=('kscreen: apply profiles to KDE Plasma displays'
 provides=('pgen-icc-tools')
 conflicts=('pgen-icc-tools')
 source=("PGeneratorPlus-ICC-Tools-Linux-x64.zip::${url}/releases/download/v${pkgver}/PGeneratorPlus-ICC-Tools-Linux-x64.zip")
-sha256sums=('7d588cdd68c67c23dc5fe5e5fca4e9871c53e4423de7909897c37a0cd05ce80b')
+sha256sums=('9ffd8a355f995535d20152d9feb802d2114cc11c2c10aa31938b37cc19aa8bc8')
 
 package() {
   install -d "$pkgdir/opt/pgen-icc-tools" "$pkgdir/usr/bin"
